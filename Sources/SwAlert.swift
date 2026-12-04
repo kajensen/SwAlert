@@ -115,6 +115,14 @@ public final class SwAlert: NSObject, UIAlertViewDelegate {
 extension SwAlert {
     
     fileprivate func showAlertController() {
+        // In scene-based apps a window without a windowScene is never displayed
+        // and never becomes key, so attach the alert window to the active scene.
+        if #available(iOS 13.0, *), AlertManager.sharedInstance.window.windowScene == nil {
+            let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            AlertManager.sharedInstance.window.windowScene =
+                scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first
+        }
+
         if AlertManager.sharedInstance.window.isKeyWindow {
             AlertManager.sharedInstance.alertQueue.append(self)
             return
